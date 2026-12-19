@@ -1512,7 +1512,20 @@ struct CoreAudioClasses
 
             updateDetailsFromDevice (ins, outs);
             sampleRate = newSampleRate;
-            bufferSize = bufferSizeSamples;
+            // Do NOT stamp the REQUESTED buffer size over what the device actually reported.
+            // updateDetailsFromDevice() has just read the device's real frame size into
+            // `bufferSize` and sized the temp buffers for `bufferSize + 4` frames
+            // (allocateTempBuffers()). Overwriting it here with `bufferSizeSamples` — the size we
+            // ASKED for — makes every subsequent audioCallback() copy that many frames into temp
+            // buffers allocated for fewer, whenever the device declined the request. A Bluetooth
+            // headset in its HFP profile does exactly that (it has its own frame size), and the
+            // result is a heap-buffer-overflow on the very first callback.
+            //
+            // If the device honoured the request, updateDetailsFromDevice() already recorded the
+            // same number and this is a no-op; if it did not, the device's answer is the only
+            // correct one. Re-allocating the temp buffers here instead would also work, but simply
+            // trusting the device is both smaller and harder to get wrong later.
+            ignoreUnused (bufferSizeSamples);
 
             if (sampleRates.size() == 0)
             {
