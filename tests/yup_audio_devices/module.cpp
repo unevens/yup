@@ -23,5 +23,6 @@
 
 #include "yup_AudioDeviceManager.cpp"
 #include "yup_AudioSourcePlayer.cpp"
+#include "yup_CoreAudioIODevice.cpp"
 #include "yup_MidiDevices.cpp"
 #include "yup_UMPPacketCollector.cpp"
